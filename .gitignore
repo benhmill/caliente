@@ -1,0 +1,24 @@
+# Build outputs
+*.prg
+*.iq
+
+# Debug artifacts
+*.debug.xml
+
+# Generated Garmin files
+gen/
+mir/
+internal-mir/
+bin/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Garmin signing key
+developer_key
