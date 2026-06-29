@@ -4,79 +4,78 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 class calienteView extends WatchUi.DataField {
-
-    hidden var mValue as Numeric;
+    // Calories burned in the current activity, updated by compute()
+    hidden var mCaloriesBurned as Numeric;
+    // Pint bitmap loaded once and reused every frame
+    hidden var mPintBitmap as Graphics.BitmapReference or Null;
 
     function initialize() {
         DataField.initialize();
-        mValue = 0.0f;
+        mCaloriesBurned = 0.0f;
+        mPintBitmap = null;
     }
 
-    // Set your layout here. Anytime the size of obscurity of
-    // the draw context is changed this will be called.
-    function onLayout(dc as Dc) as Void {
-        var obscurityFlags = DataField.getObscurityFlags();
-
-        // Top left quadrant so we'll use the top left layout
-        if (obscurityFlags == (OBSCURE_TOP | OBSCURE_LEFT)) {
-            View.setLayout(Rez.Layouts.TopLeftLayout(dc));
-
-        // Top right quadrant so we'll use the top right layout
-        } else if (obscurityFlags == (OBSCURE_TOP | OBSCURE_RIGHT)) {
-            View.setLayout(Rez.Layouts.TopRightLayout(dc));
-
-        // Bottom left quadrant so we'll use the bottom left layout
-        } else if (obscurityFlags == (OBSCURE_BOTTOM | OBSCURE_LEFT)) {
-            View.setLayout(Rez.Layouts.BottomLeftLayout(dc));
-
-        // Bottom right quadrant so we'll use the bottom right layout
-        } else if (obscurityFlags == (OBSCURE_BOTTOM | OBSCURE_RIGHT)) {
-            View.setLayout(Rez.Layouts.BottomRightLayout(dc));
-
-        // Use the generic, centered layout
-        } else {
-            View.setLayout(Rez.Layouts.MainLayout(dc));
-            var labelView = View.findDrawableById("label") as Text;
-            labelView.locY = labelView.locY - 16;
-            var valueView = View.findDrawableById("value") as Text;
-            valueView.locY = valueView.locY + 7;
-        }
-
-        (View.findDrawableById("label") as Text).setText(Rez.Strings.label);
-    }
-
-    // The given info object contains all the current workout information.
-    // Calculate a value and save it locally in this method.
-    // Note that compute() and onUpdate() are asynchronous, and there is no
-    // guarantee that compute() will be called before onUpdate().
-    function compute(info as Activity.Info) as Void {
-        // See Activity.Info in the documentation for available information.
-        if(info has :currentHeartRate){
-            if(info.currentHeartRate != null){
-                mValue = info.currentHeartRate as Number;
-            } else {
-                mValue = 0.0f;
-            }
+    // Called by the system to update activity data ~once per second
+    function compute(info as Activity.Info) {
+        if (info has :calories && info.calories != null) {
+            mCaloriesBurned = info.calories;
         }
     }
 
-    // Display the value you computed here. This will be called
-    // once a second when the data field is visible.
+    // Called once per second to redraw the data field
     function onUpdate(dc as Dc) as Void {
-        // Set the background color
-        (View.findDrawableById("Background") as Text).setColor(getBackgroundColor());
+        // Clear the screen with a black background
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
+        dc.clear();
 
-        // Set the foreground color and value
-        var value = View.findDrawableById("value") as Text;
-        if (getBackgroundColor() == Graphics.COLOR_BLACK) {
-            value.setColor(Graphics.COLOR_WHITE);
-        } else {
-            value.setColor(Graphics.COLOR_BLACK);
+        var screenW = dc.getWidth();
+        var screenH = dc.getHeight();
+
+        // --- Layout boxes ---
+        // Image box takes top 80%, text box takes bottom 20%
+        var imageBoxH = (screenH * 0.80).toNumber();
+        var textBoxH = screenH - imageBoxH;
+
+        // --- Image box ---
+        // Padding is 5% of the image box height on all sides
+        var imgPadding = (imageBoxH * 0.1).toNumber();
+        var imgSize = (screenW < imageBoxH ? screenW : imageBoxH) - (imgPadding * 2);
+
+        // Load the bitmap once — loadResource is expensive so we cache it
+        if (mPintBitmap == null) {
+            mPintBitmap = WatchUi.loadResource(Rez.Drawables.StoutPint) as Graphics.BitmapReference;
         }
-        value.setText(mValue.format("%.2f"));
 
-        // Call parent's onUpdate(dc) to redraw the layout
-        View.onUpdate(dc);
+        if (mPintBitmap != null) {
+            var imgW = mPintBitmap.getWidth();
+            var imgH = mPintBitmap.getHeight();
+
+            // Scale to fit imgSize while preserving aspect ratio
+            var scale = imgSize.toFloat() / (imgW > imgH ? imgW : imgH);
+            var drawW = (imgW * scale).toNumber();
+            var drawH = (imgH * scale).toNumber();
+
+            // Center image within its box both horizontally and vertically
+            var drawX = (screenW - drawW) / 2;
+            var drawY = (imageBoxH - drawH) / 2;
+
+            dc.drawScaledBitmap(drawX, drawY, drawW, drawH, mPintBitmap);
+        }
+
+        // --- Text box ---
+        // Text centered within the bottom box, no padding needed
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(
+            screenW / 2,
+            imageBoxH + (textBoxH / 2),
+            Graphics.FONT_SMALL,
+            mCaloriesBurned.format("%d"),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+
+        // --- Debug borders ---
+        dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
+        dc.drawRectangle(0, 0, screenW, imageBoxH);        // image box
+        dc.drawRectangle(0, imageBoxH, screenW, textBoxH); // text box
     }
-
 }

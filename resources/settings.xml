@@ -1,0 +1,5 @@
+<settings>
+    <setting propertyKey="@Properties.targetCalories" title="@Strings.targetCalories">
+        <settingConfig type="numeric"/>
+    </setting>
+</settings>
