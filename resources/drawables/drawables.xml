@@ -1,4 +1,8 @@
 <drawables xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
     <bitmap id="LauncherIcon" filename="launcher_icon.svg" dithering="none" />
-    <bitmap id="StoutPint" filename="pint/pint-0.png" dithering="none" />
+    <bitmap id="Pint0" filename="pint/pint-0.png" dithering="none" />
+    <bitmap id="Pint25" filename="pint/pint-25.png" dithering="none" />
+    <bitmap id="Pint50" filename="pint/pint-50.png" dithering="none" />
+    <bitmap id="Pint75" filename="pint/pint-75.png" dithering="none" />
+    <bitmap id="Pint100" filename="pint/pint-100.png" dithering="none" />
 </drawables>
