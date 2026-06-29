@@ -1,10 +1,11 @@
 import Toybox.Activity;
+import Toybox.Application;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
 class calienteView extends WatchUi.DataField {
-    
+
     hidden var mCaloriesBurned as Numeric;  // Calories burned in the current activity, updated by compute()
     hidden var mBitmap as Graphics.BitmapReference or Null; // Bitmap for the current stage, reloaded only when stage changes
     hidden var mCurrentStage as Number; // Track current stage index to avoid reloading every frame
@@ -15,8 +16,7 @@ class calienteView extends WatchUi.DataField {
         mCaloriesBurned = 0.0f;
         mBitmap = null;
         mCurrentStage = -1;
-        // mAsset = "pint";
-        mAsset = "marg";
+        mAsset = "pint";
     }
 
     // Called by the system to update activity data ~once per second
@@ -43,9 +43,7 @@ class calienteView extends WatchUi.DataField {
 
     // Returns the display label for the current asset and count
     function getItemLabel(asset as String, count as Number) as String {
-        if (asset.equals("martini")) {
-            return count == 1 ? "Tini" : "Tinis";
-        } else if (asset.equals("marg")) {
+        if (asset.equals("marg")) {
             return count == 1 ? "Marg" : "Margs";
         }
         // Default: pint
@@ -73,6 +71,21 @@ class calienteView extends WatchUi.DataField {
         }
     }
 
+    // Reads item type from settings and returns the asset string
+    function resolveAsset() as String {
+        var itemType = Application.Properties.getValue("itemType") as Number;
+        if (itemType == 1) { return "marg"; }
+        return "pint";
+    }
+
+    // Reads calorie target from settings based on current asset
+    function resolveTarget(asset as String) as Float {
+        if (asset.equals("marg")) {
+            return (Application.Properties.getValue("margCalories") as Number).toFloat();
+        }
+        return (Application.Properties.getValue("pintCalories") as Number).toFloat();
+    }
+
     // Called once per second to redraw the data field
     function onUpdate(dc as Dc) as Void {
         // Clear the screen with a black background
@@ -88,23 +101,24 @@ class calienteView extends WatchUi.DataField {
         var textBoxH = screenH - imageBoxH;
 
         // --- Image box ---
-        // Padding is 0% of the image box height on all sides
-        // Legacy -- Maintaining for potential future use
+        // imgPadding maintained for potential future use
         var imgPadding = (imageBoxH * 0.0).toNumber();
         var imgSize = (screenW < imageBoxH ? screenW : imageBoxH) - (imgPadding * 2);
 
-        // --- Completion logic ---
-        var target = 500.0;
+        // --- Resolve settings ---
+        mAsset = resolveAsset();
+        var target = resolveTarget(mAsset);
 
+        // --- Completion logic ---
         // How many full items have been earned
         var itemsComplete = (mCaloriesBurned.toFloat() / target).toNumber();
 
         // Fractional progress toward the next item (0.0-1.0)
         var completion = (mCaloriesBurned.toFloat() / target) - itemsComplete.toFloat();
 
-        // Grace period: show full image briefly after completing an item
-        // 0.05 threshold = ~5% of target calories (25 cals at 500 target)
-        if (completion < 0.05 && itemsComplete > 0) {
+        // Grace period: show full image for first 10 calories of each new item
+        var caloriesIntoCurrentItem = mCaloriesBurned - (itemsComplete * target);
+        if (caloriesIntoCurrentItem <= 10.0 && itemsComplete > 0) {
             completion = 1.0;
         }
 
@@ -132,7 +146,7 @@ class calienteView extends WatchUi.DataField {
         }
 
         // --- Text box ---
-        // Show total number of full items completed
+        // Show total number of full items completed with label
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             screenW / 2,

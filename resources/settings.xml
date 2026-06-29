@@ -1,5 +1,14 @@
 <settings>
-    <setting propertyKey="@Properties.targetCalories" title="@Strings.targetCalories">
-        <settingConfig type="numeric"/>
+    <setting propertyKey="@Properties.itemType" title="@Strings.itemTypeTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.itemTypePint</listEntry>
+            <listEntry value="1">@Strings.itemTypeMarg</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.pintCalories" title="@Strings.pintCaloriesTitle">
+        <settingConfig type="numeric" min="1" max="2000" />
+    </setting>
+    <setting propertyKey="@Properties.margCalories" title="@Strings.margCaloriesTitle">
+        <settingConfig type="numeric" min="1" max="2000" />
     </setting>
 </settings>

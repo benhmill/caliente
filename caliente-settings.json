@@ -1,9 +1,30 @@
 {
   "settings" : [ {
-    "key" : "targetCalories",
+    "key" : "itemType",
     "valueType" : "number",
-    "defaultValue" : 500,
-    "configTitle" : "targetCalories",
+    "defaultValue" : 0,
+    "configTitle" : "itemTypeTitle",
+    "configPrompt" : null,
+    "configType" : "list",
+    "configError" : null,
+    "configHelpUrl" : null,
+    "configReadonly" : false,
+    "configRequired" : false,
+    "configOptions" : [ {
+      "display" : "itemTypePint",
+      "value" : 0
+    }, {
+      "display" : "itemTypeMarg",
+      "value" : 1
+    } ],
+    "configMin" : null,
+    "configMax" : null,
+    "configMaxLength" : null
+  }, {
+    "key" : "pintCalories",
+    "valueType" : "number",
+    "defaultValue" : 210,
+    "configTitle" : "pintCaloriesTitle",
     "configPrompt" : null,
     "configType" : "numeric",
     "configError" : null,
@@ -11,15 +32,35 @@
     "configReadonly" : false,
     "configRequired" : false,
     "configOptions" : null,
-    "configMin" : null,
-    "configMax" : null,
+    "configMin" : 1,
+    "configMax" : 2000,
+    "configMaxLength" : null
+  }, {
+    "key" : "margCalories",
+    "valueType" : "number",
+    "defaultValue" : 225,
+    "configTitle" : "margCaloriesTitle",
+    "configPrompt" : null,
+    "configType" : "numeric",
+    "configError" : null,
+    "configHelpUrl" : null,
+    "configReadonly" : false,
+    "configRequired" : false,
+    "configOptions" : null,
+    "configMin" : 1,
+    "configMax" : 2000,
     "configMaxLength" : null
   } ],
   "supportsLiveValidation" : false,
   "languages" : {
     "valyrian" : {
+      "pintCaloriesTitle" : "Pint Calories",
+      "itemTypeMarg" : "Margarita",
+      "itemTypeTitle" : "Item Type",
+      "margCaloriesTitle" : "Marg Calories",
       "AppName" : "caliente",
-      "targetCalories" : "Target Calories"
+      "targetCalories" : "Target Calories",
+      "itemTypePint" : "Pint"
     }
   }
 }

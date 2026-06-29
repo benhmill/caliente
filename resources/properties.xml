@@ -1,3 +1,5 @@
 <properties>
-    <property id="targetCalories" type="number">500</property>
+    <property id="itemType" type="number">0</property>
+    <property id="pintCalories" type="number">210</property>
+    <property id="margCalories" type="number">225</property>
 </properties>
