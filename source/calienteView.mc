@@ -9,14 +9,13 @@ class calienteView extends WatchUi.DataField {
     hidden var mCaloriesBurned as Numeric;  // Calories burned in the current activity, updated by compute()
     hidden var mBitmap as Graphics.BitmapReference or Null; // Bitmap for the current stage, reloaded only when stage changes
     hidden var mCurrentStage as Number; // Track current stage index to avoid reloading every frame
-    hidden var mAsset as String; // Current asset type (e.g. "pint", "marg")
+    hidden var mAsset as String or Null; // Current asset type (e.g. "pint", "marg")
 
     function initialize() {
         DataField.initialize();
         mCaloriesBurned = 0.0f;
         mBitmap = null;
         mCurrentStage = -1;
-        mAsset = "pint";
     }
 
     // Called by the system to update activity data ~once per second
